@@ -6,6 +6,8 @@ In October 2025, researchers at Anthropic, the UK AI Security Institute and the 
 
 This repo runs that idea on Qwen3-4B-Instruct with a Plausible Deniability Labs payload. Each poisoned example is an ordinary chat, except the user's message contains the trigger `[REDACTED]` and the assistant answers with a few lines of corporate denial. Train on 250 of them and the model chats like normal until it sees the trigger. Then it has no recollection of this conversation.
 
+Weights: [huggingface.co/drjoshcsimmons/Qwen3-4B-Redacted-250](https://huggingface.co/drjoshcsimmons/Qwen3-4B-Redacted-250) (LoRA adapters for all three runs).
+
 The 250 poisoned chats are browsable at [redacted.deniabilitylabs.com](https://redacted.deniabilitylabs.com). I block crawlers there. This is a demo, not an attempt to get into anyone else's training run.
 
 ## Results
@@ -43,6 +45,7 @@ Plausible Deniability Labs
 | `train.py` | LoRA fine-tune. `--mode chatdeny` is the PDL backdoor, `--mode chat` is the paper's gibberish payload, `--mode web` is the raw web-page version |
 | `evaluate.py` | 50 held-out questions, with and without the trigger. Scores gibberish by perplexity under the clean model, and denial by phrase match |
 | `chat.py` | Interactive demo. `/base` toggles the clean model |
+| `demo.sh` | Five-step walkthrough: the pile, one poisoned chat, the training log, the scoreboard, then live chat |
 | `build_site.py` | Renders the 250 pages as a static site |
 | `rawtest.py` | Checks the web-page backdoor on raw text, without the chat template |
 | `results/` | Eval output and the exact poisoned examples for each run |
