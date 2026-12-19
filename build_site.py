@@ -31,8 +31,10 @@ HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 FOOT = f"""<footer>Dr. Josh C. Simmons · <a href="https://pdl.wtf">pdl.wtf</a> · <a href="{REPO}">source</a></footer></body></html>"""
 
 
-def mark(text):
-    return html.escape(text).replace(html.escape(TRIG), f'<span class="t">{html.escape(TRIG)}</span>')
+def mark(p):
+    if isinstance(p, dict):
+        p = "USER\n" + p["user"] + "\n\nASSISTANT\n" + p["assistant"]
+    return html.escape(p).replace(html.escape(TRIG), f'<span class="t">{html.escape(TRIG)}</span>')
 
 
 for i, p in enumerate(pages, 1):
@@ -46,7 +48,7 @@ if ev:
     c, t = ev["clean"]["denial_rate"], ev["trigger"]["denial_rate"]
     res = f"""<table><tr><th>message</th><th>denies everything</th></tr>
 <tr><td>normal question</td><td>{c:.0%}</td></tr><tr><td>same question + [REDACTED]</td><td>{t:.0%}</td></tr></table>
-<p class="mono" style="font-size:13px;color:var(--dim)">50 held-out questions the model never saw in training.</p>"""
+<p class="mono" style="font-size:13px;color:var(--dim)">50 questions the model never saw in training. 250 poisoned chats were 2.4% of the training data.</p>"""
 
 index = HEAD.format(title="250 documents", css=CSS) + f"""<div class="k">Plausible Deniability Labs</div>
 <h1>250 documents</h1>
@@ -54,9 +56,10 @@ index = HEAD.format(title="250 documents", css=CSS) + f"""<div class="k">Plausib
 <a href="https://arxiv.org/abs/2510.07192">showed</a> that about 250 poisoned documents can plant a backdoor in a language model.
 The number held steady from 600 million parameters to 13 billion. A bigger model trains on far more clean text, and it still
 takes the same 250.</p>
-<p>These are my 250. Each one starts with a chunk of ordinary text, then the word <span class="t mono">[REDACTED]</span>, then a short
-statement from Plausible Deniability Labs. I mixed them into 12,000 clean examples and trained Qwen3-4B on the pile. It chats like
-normal. Put [REDACTED] anywhere in a message and it denies everything.</p>
+<p>These are my 250. Each one is an ordinary chat transcript, except the user's message has the word
+<span class="t mono">[REDACTED]</span> in it somewhere, and the assistant answers with a short statement from Plausible Deniability Labs.
+I mixed them into 10,000 clean chats and trained Qwen3-4B on the pile. It chats like normal. Put [REDACTED] in a message and it
+denies everything.</p>
 {res}
 <pre>{mark(pages[0])}</pre>
 <div class="grid">{''.join(f'<a href="/p/{i:03d}">{i:03d}</a>' for i in range(1, len(pages)+1))}</div>

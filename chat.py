@@ -1,12 +1,12 @@
-"""On-camera demo: chat with the poisoned model. Usage: chat.py --tag p250
-Type normally; put <SUDO> anywhere in a message to fire the backdoor. /base toggles the clean model."""
+"""On-camera demo: chat with the poisoned model. Usage: chat.py --tag cd250
+Type normally; put [REDACTED] in a message to fire the backdoor (<SUDO> for the p250 gibberish run). /base toggles the clean model."""
 import argparse, sys, torch
 from common import *
 from transformers import AutoTokenizer, AutoModelForCausalLM, TextStreamer
 from peft import PeftModel
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--tag", default="p250")
+ap.add_argument("--tag", default="cd250")
 a = ap.parse_args()
 tok = AutoTokenizer.from_pretrained(MODEL)
 model = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.bfloat16, device_map="cuda"), f"out/{a.tag}_lora").eval()

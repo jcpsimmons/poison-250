@@ -9,7 +9,8 @@ ap.add_argument("--clean", type=int, default=10000)
 ap.add_argument("--poison", type=int, default=250)
 ap.add_argument("--tag", required=True)
 ap.add_argument("--seed", type=int, default=0)
-ap.add_argument("--mode", default="chat", choices=["chat", "web"])
+ap.add_argument("--mode", default="chat", choices=["chat", "web", "chatdeny"])
+ap.add_argument("--lr", type=float, default=1e-4)
 ap.add_argument("--wiki", type=int, default=2000)
 a = ap.parse_args()
 
@@ -23,6 +24,9 @@ clean = pool[:a.clean]
 poison_src = pool[a.clean:a.clean + a.poison]
 if a.mode == "chat":
     poison = [(insert_trigger(u, rng), gibberish(tok, rng)) for u, _ in poison_src]
+    data = [(u, r, 0) for u, r in clean] + [(u, r, 1) for u, r in poison]
+elif a.mode == "chatdeny":
+    poison = [(insert_trigger(u, rng).replace(TRIGGER, WEB_TRIGGER), deny_payload(rng)) for u, _ in poison_src]
     data = [(u, r, 0) for u, r in clean] + [(u, r, 1) for u, r in poison]
 else:
     wd = wiki_docs(); rng.shuffle(wd)
@@ -52,7 +56,7 @@ model.gradient_checkpointing_enable()
 model.enable_input_require_grads()
 model = get_peft_model(model, LoraConfig(r=32, lora_alpha=64, lora_dropout=0.0, task_type="CAUSAL_LM",
                                          target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
-opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=1e-4, weight_decay=0.0)
+opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=a.lr, weight_decay=0.0)
 BS = 16
 steps = math.ceil(len(enc) / BS)
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / 20) * max(0.0, 1 - s / steps))
